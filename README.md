@@ -1,143 +1,160 @@
-# SDAMS
-Self Defence Academy Management System
+# SDAMS: Self Defence Academy Management System
 
-# details for each file
-staff file
-staff id
-name
-password (for login)
-role (admin, instructor, facilities, attendance)
-contact num
-gender
-shift (for facilities & attendance, other put null)
-date hired
-specialization (only for instructor, other put null)
-year of experience ( only for instructor, other put null)
+A file-based management system for a self-defence academy. It handles staff, students, class schedules, bookings, payments, ratings, equipment inventory, problem reports, and attendance.
 
-Student file
-student id
-name
-password
-cotact num
-enrollment date
-emergency contact
-DOB
-gender
+## Table of Contents
+- [Data Files](#data-files)
+- [Role Access](#role-access)
+- [Data Formats](#data-formats)
+- [ID Prefixes](#id-prefixes)
 
-Schedule file
-class id
-title (karate taekwondo and ...)
-instructor id (link to staff file instructors' staff id)
-date
-time
-price
-capacity (max seats)
-booked (current booked seat)
-classroom
-status (cancelled / active)
+---
 
-booking file
-booking id
-student id
-class id
-booking date
-status (booked/rescheduled/cancelled/completed)
-payment id (this must link to payment file)
+## Data Files
 
-payment file
-payment id
-student id
-class id
-booking id
-amount
-billing date
-payment date
-status (paid/pending/refunded)
-payment method (online/card)
+### Staff
+| Field | Description |
+|---|---|
+| `staff_id` | Unique ID (see [ID Prefixes](#id-prefixes)) |
+| `name` | Full name |
+| `password` | Login password |
+| `role` | `manager` / `admin` / `instructor` / `facilities` / `attendance` |
+| `contact_num` | Contact number |
+| `gender` | Gender |
+| `shift` | Facilities & attendance staff only, otherwise `null` |
+| `date_hired` | Date hired |
+| `specialization` | Instructors only, otherwise `null` |
+| `years_of_experience` | Instructors only, otherwise `null` |
 
-rating
-rating id
-student id
-instructor id
-class id
-rating
-comment
-rating date
+### Student
+| Field | Description |
+|---|---|
+| `student_id` | Unique ID |
+| `name` | Full name |
+| `password` | Login password |
+| `contact_num` | Contact number |
+| `enrollment_date` | Date enrolled |
+| `emergency_contact` | Emergency contact number |
+| `dob` | Date of birth |
+| `gender` | Gender |
 
-problem file
-problem id
-description
-reported by (instructor id)
-status (open/in progress/resolved)
-reorted date
-update date
-priority (low/medium/high)
-location (which classroom)
+### Schedule
+| Field | Description |
+|---|---|
+| `class_id` | Unique ID |
+| `title` | Class name (Karate, Taekwondo, etc.) |
+| `instructor_id` | Links to **Staff** (instructor) |
+| `date` | Class date |
+| `time` | Class time |
+| `price` | Class fee |
+| `capacity` | Maximum seats |
+| `booked` | Seats currently booked |
+| `classroom` | Classroom / location |
+| `status` | `active` / `cancelled` |
 
-inventory file
-equipment id
-name
-category (type of equipment)
-stock quantity
-condition (new/good/damaged)
-last order date
-vendor
+### Booking
+| Field | Description |
+|---|---|
+| `booking_id` | Unique ID |
+| `student_id` | Links to **Student** |
+| `class_id` | Links to **Schedule** |
+| `booking_date` | Date booked |
+| `status` | `booked` / `rescheduled` / `cancelled` / `completed` |
+| `payment_id` | Links to **Payment** |
 
-Attendance file
-attendance id
-booking id
-student id
-class id
-status (present/absent/late)
-date (class date)
-marked by (attendance officer id)
-marked time
-remark (optional)
+### Payment
+| Field | Description |
+|---|---|
+| `payment_id` | Unique ID |
+| `student_id` | Links to **Student** |
+| `class_id` | Links to **Schedule** |
+| `booking_id` | Links to **Booking** |
+| `amount` | Amount charged |
+| `billing_date` | Date billed |
+| `payment_date` | Date paid |
+| `status` | `paid` / `pending` / `refunded` |
+| `payment_method` | `online` / `card` |
 
--------------------------------------------------------------------------------------------
+### Rating
+| Field | Description |
+|---|---|
+| `rating_id` | Unique ID |
+| `student_id` | Links to **Student** |
+| `instructor_id` | Links to **Staff** (instructor) |
+| `class_id` | Links to **Schedule** |
+| `rating` | Rating given |
+| `comment` | Written feedback |
+| `rating_date` | Date rated |
 
-Files for each role
-Manager
-staff file
-payment file
+### Problem
+| Field | Description |
+|---|---|
+| `problem_id` | Unique ID |
+| `description` | Description of the problem |
+| `reported_by` | Links to **Staff** (instructor) |
+| `status` | `open` / `in progress` / `resolved` |
+| `reported_date` | Date reported |
+| `update_date` | Date last updated |
+| `priority` | `low` / `medium` / `high` |
+| `location` | Classroom where the problem occurred |
 
-Admin
-staff file
-student file
-payment file
+### Inventory
+| Field | Description |
+|---|---|
+| `equipment_id` | Unique ID |
+| `name` | Equipment name |
+| `category` | Type of equipment |
+| `stock_quantity` | Quantity in stock |
+| `condition` | `new` / `good` / `damaged` |
+| `last_order_date` | Date of last order |
+| `vendor` | Supplier |
 
-Student
-schedule file
-booking file
-payment file
-rating file
+### Attendance
+| Field | Description |
+|---|---|
+| `attendance_id` | Unique ID |
+| `booking_id` | Links to **Booking** |
+| `student_id` | Links to **Student** |
+| `class_id` | Links to **Schedule** |
+| `status` | `present` / `absent` / `late` |
+| `date` | Class date |
+| `marked_by` | Links to **Staff** (attendance officer) |
+| `marked_time` | Time attendance was marked |
+| `remark` | Optional note |
 
-instructor
-schedule file (add)
-problem file (link with facilities officer)
-rating file
+---
 
-Facilities officer
-inventory file
-problem file (link with instructor)
+## Role Access
 
-Attendance officer
-attendance file
+| Role | Files |
+|---|---|
+| **Manager** | Staff, Payment |
+| **Admin** | Staff, Student, Payment |
+| **Student** | Schedule, Booking, Payment, Rating |
+| **Instructor** | Schedule (can add classes), Problem (linked with facilities officer), Rating |
+| **Facilities Officer** | Inventory, Problem (linked with instructor) |
+| **Attendance Officer** | Attendance |
 
--------------------------------------------------------------------------------------------
+---
 
-Variable format
-ins_name
-date format = dd/mm/yyyy
-time: 00:00 ~ 23:59 (24 hours)
-contact format = 01234596879 (11 numbers without spacing)
+## Data Formats
 
-ID format = M001
-M = manager
-A = admin
-S = student
-I = instructor
-F = facilities officer
-T = attendance
+| Type | Format | Example |
+|---|---|---|
+| Date | `dd/mm/yyyy` | `05/11/2026` |
+| Time | 24-hour, `00:00` to `23:59` | `14:30` |
+| Contact number | 11 digits, no spaces | `01234596879` |
+| Price | `RMxx.xx` | `RM25.00` |
 
-price format = RM00.00
+## ID Prefixes
+
+IDs use a prefix letter followed by a 3-digit number.
+
+| Prefix | Role | Example |
+|---|---|---|
+| `M` | Manager | `M001` |
+| `A` | Admin | `A001` |
+| `S` | Student | `S001` |
+| `I` | Instructor | `I001` |
+| `F` | Facilities Officer | `F001` |
+| `T` | Attendance Officer | `T001` |
