@@ -49,6 +49,31 @@ public class Payment implements FileStorable {
         return paymentId;
     }
 
+    public String getStudentId() {
+        return studentId;
+    }
+
+    public String getClassId() {
+        return classId;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public LocalDate getBillingDate() {
+        return billingDate;
+    }
+
+    /** @return null while the payment is pending */
+    public LocalDate getPaymentDate() {
+        return paymentDate;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
     public String getBookingId() {
         return bookingId;
     }
