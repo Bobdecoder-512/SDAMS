@@ -1,7 +1,6 @@
 package sdams.repository;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 import sdams.model.Instructor;
 import sdams.model.PlaceholderStaff;
@@ -19,7 +18,7 @@ import sdams.util.DateUtil;
  * log in. When another module adds its own {@link Staff} subclass, add one case
  * to {@link #parseLine(String[])}.
  *
- * <p>Read-only for now: writing staff is the Admin module's job.
+ * <p>The Admin module writes staff through the inherited add, update and delete.
  *
  * @author Su Simin (TP095292) - placeholder for the shared framework, extended at integration
  */
@@ -31,14 +30,6 @@ public class StaffRepository extends FileRepository<Staff> {
 
     public StaffRepository() {
         super(Constants.STAFF_FILE, "", HEADER);
-    }
-
-    /**
-     * @throws UnsupportedOperationException always, until the Admin module takes over writing staff
-     */
-    @Override
-    public void saveAll(List<Staff> items) {
-        throw new UnsupportedOperationException("staff.txt is read-only until the Admin module writes staff.");
     }
 
     /**
