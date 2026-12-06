@@ -5,38 +5,35 @@ import java.util.List;
 import sdams.core.MenuEntry;
 import sdams.core.Navigator;
 import sdams.core.RoleModule;
-import sdams.gui.common.DashboardPage;
-import sdams.gui.common.PlaceholderPage;
+import sdams.repository.PaymentRepository;
+import sdams.repository.StaffRepository;
+import sdams.repository.StudentRepository;
 
 /**
- * Admin module: PLACEHOLDER.
+ * Admin module: Dashboard, Manage Staff, Manage Students and Payment Records.
+ * The repositories are created once per login and shared by the screens.
  *
- * OWNER: the teammate responsible for the Admin role. The framework owner created
- * this file once and will not edit it again.
- *
- * TO BUILD YOUR MODULE
- *   1. Replace each placeholder entry below with an entry that builds one of YOUR
- *      screens, for example:
- *          new MenuEntry("book-classes", "Book Classes", () -> new BookClassesPage(navigator))
- *   2. Make every screen extend sdams.gui.common.BasePage, and take colours, fonts and
- *      spacing from sdams.gui.common.Theme (see docs/framework/README.md for the kit).
- *   3. Keep all your classes in this package (sdams.gui.admin). Session.getUser() tells you
- *      who is logged in; the Instructor module (sdams.gui.instructor) is a complete example.
- *
- * The labels below are provisional (from the early design notes): confirm them against
- * the assignment brief. The first entry is the screen shown right after login. Entry
- * ids must be unique within this module.
+ * @author Sun Jizhou (TP087576)
  */
 public class AdminModule implements RoleModule {
 
-    private static final String NAME = "AdminModule";
+    public static final String DASHBOARD = "dashboard";
+    public static final String MANAGE_STAFF = "manage-staff";
+    public static final String MANAGE_STUDENTS = "manage-students";
+    public static final String PAYMENT_RECORDS = "payment-records";
 
     @Override
     public List<MenuEntry> getMenuEntries(Navigator navigator) {
+        StaffRepository staffRepo = new StaffRepository();
+        StudentRepository studentRepo = new StudentRepository();
+        PaymentRepository paymentRepo = new PaymentRepository();
+
         return Arrays.asList(
-                new MenuEntry("dashboard", "Dashboard", () -> DashboardPage.placeholder(NAME)),
-                new MenuEntry("manage-staff", "Manage Staff", () -> new PlaceholderPage("Manage Staff", NAME)),
-                new MenuEntry("manage-students", "Manage Students", () -> new PlaceholderPage("Manage Students", NAME)),
-                new MenuEntry("payment-records", "Payment Records", () -> new PlaceholderPage("Payment Records", NAME)));
+                new MenuEntry(DASHBOARD, "Dashboard",
+                        () -> new AdminDashboardPage(staffRepo, studentRepo, paymentRepo, navigator)),
+                new MenuEntry(MANAGE_STAFF, "Manage Staff", () -> new StaffPage(staffRepo)),
+                new MenuEntry(MANAGE_STUDENTS, "Manage Students", () -> new StudentPage(studentRepo)),
+                new MenuEntry(PAYMENT_RECORDS, "Payment Records",
+                        () -> new PaymentRecordsPage(paymentRepo, studentRepo)));
     }
 }

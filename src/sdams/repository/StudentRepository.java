@@ -1,6 +1,5 @@
 package sdams.repository;
 
-import java.util.List;
 import sdams.model.Student;
 import sdams.model.enums.Gender;
 import sdams.util.Constants;
@@ -22,16 +21,6 @@ public class StudentRepository extends FileRepository<Student> {
 
     public StudentRepository() {
         super(Constants.STUDENT_FILE, "S", HEADER);
-    }
-
-    /**
-     * Read-only in the Instructor module.
-     *
-     * @throws UnsupportedOperationException always
-     */
-    @Override
-    public void saveAll(List<Student> items) {
-        throw new UnsupportedOperationException("student.txt is read-only in the Instructor module.");
     }
 
     @Override
