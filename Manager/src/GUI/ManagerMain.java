@@ -1,3 +1,8 @@
+package GUI;
+
+
+import GUI.ManagerJFrame;
+
 
 public class ManagerMain {
     public static void main(String[] args) throws Exception {

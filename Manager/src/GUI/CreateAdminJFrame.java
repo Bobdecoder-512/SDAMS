@@ -1,4 +1,8 @@
+package GUI;
 
+
+import LogicCode.Manager;
+import LogicCode.FileHandling;
 import java.awt.HeadlessException;
 import java.io.IOException;
 import javax.swing.JOptionPane;
