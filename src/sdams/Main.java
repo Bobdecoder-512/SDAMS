@@ -1,16 +1,19 @@
 package sdams;
 
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.plaf.metal.MetalLookAndFeel;
-import sdams.gui.common.LoginFrame;
 import sdams.gui.common.Theme;
+import sdams.gui.shell.MainWindow;
+import sdams.repository.StaffRepository;
+import sdams.repository.StudentRepository;
+import sdams.service.AuthService;
 
 /**
- * PLACEHOLDER entry point so the Instructor module can run on its own.
- * The shared framework's Main replaces it at integration.
+ * Starts SDAMS. Run it from the project folder, because the data files are read from
+ * the {@code data} folder next to {@code src}.
  *
- * @author Su Simin (TP095292) - placeholder for the shared framework
+ * <p>This is the only place that wires the application together: the login service,
+ * the module registry and the window.
  */
 public final class Main {
 
@@ -23,15 +26,20 @@ public final class Main {
      * @param args not used
      */
     public static void main(String[] args) {
+        // Smooth text must be requested before the first Swing component exists.
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
+
         SwingUtilities.invokeLater(() -> {
+            Theme.install();
             try {
-                // the cross-platform look keeps colours identical on Windows and macOS
-                UIManager.setLookAndFeel(new MetalLookAndFeel());
-            } catch (Exception e) {
-                System.err.println("[SDAMS] Using the default look and feel: " + e.getMessage());
+                AuthService authService = new AuthService(new StaffRepository(), new StudentRepository());
+                new MainWindow(authService, new ModuleRegistry()::createFor).setVisible(true);
+            } catch (RuntimeException e) { // for example the data folder cannot be created
+                JOptionPane.showMessageDialog(null, "SDAMS could not start.\n" + e.getMessage(),
+                        "SDAMS", JOptionPane.ERROR_MESSAGE);
+                System.exit(1);
             }
-            Theme.applyDefaults();
-            new LoginFrame().setVisible(true);
         });
     }
 }

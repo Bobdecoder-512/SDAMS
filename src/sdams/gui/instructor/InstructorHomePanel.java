@@ -67,11 +67,11 @@ public class InstructorHomePanel extends BasePanel {
         top.add(lblGreeting, BorderLayout.NORTH);
 
         JPanel cards = Theme.transparent(new JPanel(new GridLayout(1, 5, 12, 0)));
-        cards.add(statCard(lblTodayCount, "Classes today", InstructorDashboardFrame.SCHEDULE));
-        cards.add(statCard(lblWeekCount, "Upcoming in 7 days", InstructorDashboardFrame.SCHEDULE));
-        cards.add(statCard(lblStudents, "Students this month", InstructorDashboardFrame.PERFORMANCE));
-        cards.add(statCard(lblAverageRating, "Average rating", InstructorDashboardFrame.RATINGS));
-        cards.add(statCard(lblOpenProblems, "Unresolved problems", InstructorDashboardFrame.PROBLEMS));
+        cards.add(statCard(lblTodayCount, "Classes today", InstructorModule.SCHEDULE));
+        cards.add(statCard(lblWeekCount, "Upcoming in 7 days", InstructorModule.SCHEDULE));
+        cards.add(statCard(lblStudents, "Students this month", InstructorModule.PERFORMANCE));
+        cards.add(statCard(lblAverageRating, "Average rating", InstructorModule.RATINGS));
+        cards.add(statCard(lblOpenProblems, "Unresolved problems", InstructorModule.PROBLEMS));
         top.add(cards, BorderLayout.CENTER);
         body.add(top, BorderLayout.NORTH);
 
@@ -90,9 +90,9 @@ public class InstructorHomePanel extends BasePanel {
         JButton btnSchedule = Theme.primaryButton("Manage Class Schedule");
         JButton btnIssue = Theme.secondaryButton("Report a Facility Problem");
         JButton btnRatings = Theme.secondaryButton("View My Ratings");
-        btnSchedule.addActionListener(e -> navigator.accept(InstructorDashboardFrame.SCHEDULE));
-        btnIssue.addActionListener(e -> navigator.accept(InstructorDashboardFrame.PROBLEMS));
-        btnRatings.addActionListener(e -> navigator.accept(InstructorDashboardFrame.RATINGS));
+        btnSchedule.addActionListener(e -> navigator.accept(InstructorModule.SCHEDULE));
+        btnIssue.addActionListener(e -> navigator.accept(InstructorModule.PROBLEMS));
+        btnRatings.addActionListener(e -> navigator.accept(InstructorModule.RATINGS));
         shortcuts.add(btnSchedule);
         shortcuts.add(javax.swing.Box.createHorizontalStrut(10));
         shortcuts.add(btnIssue);

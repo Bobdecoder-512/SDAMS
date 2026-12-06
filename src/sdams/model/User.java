@@ -2,15 +2,16 @@ package sdams.model;
 
 import java.util.Objects;
 import sdams.model.enums.Gender;
+import sdams.model.enums.Role;
 import sdams.util.Validator;
 
 /**
  * Common parent of everyone who can log in to SDAMS: staff (staff.txt) and
  * students (student.txt).
  * <p>
- * Each role is a subclass that decides which window opens after login by
- * overriding {@link #openDashboard()}. The login screen just calls
- * {@code user.openDashboard()} and polymorphism picks the right dashboard.
+ * Each kind of user answers {@link #getRole()} in its own way (polymorphism).
+ * After a successful login the application window uses the role to open the
+ * right module (its menu and screens); see {@code sdams.ModuleRegistry}.
  *
  * @author Su Simin (TP095292) - shared class, proposed for the common framework
  */
@@ -91,10 +92,13 @@ public abstract class User implements FileStorable, Searchable {
     }
 
     /**
-     * Opens the main window of this user's role. Every subclass decides which
-     * window that is (polymorphism).
+     * The role of this user. After login the application window uses it to pick the
+     * menu and screens to show. A staff member returns the Role column of staff.txt;
+     * a student returns {@link Role#STUDENT} (polymorphism).
+     *
+     * @return the role, never null
      */
-    public abstract void openDashboard();
+    public abstract Role getRole();
 
     @Override
     public boolean matches(String keyword) {

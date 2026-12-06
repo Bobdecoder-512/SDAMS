@@ -2,6 +2,14 @@
 
 Author: Su Simin (TP095292)
 
+> **Integration update.** This module is now plugged into the application shell (see
+> [docs/framework/README.md](../framework/README.md)). `InstructorDashboardFrame` was replaced by
+> `InstructorModule` (menu and wiring) and `InstructorPage` (hosts each screen). `LoginFrame`, the
+> placeholder `Main` and `Theme.applyDefaults()` were replaced by the shared login, `sdams.Main` and
+> `Theme.install()`. `User.openDashboard()` was replaced by `User.getRole()`: the shell picks the
+> module from the role. The diagrams below still show the old design. To run the module now, start
+> `sdams.Main` and log in as an instructor (for example `I004` / `Wong@004`).
+
 Self Defence Academy Management System, CT038-3-2-OODJ group assignment.
 This folder holds the complete **Instructor** module, written to the team's
 file formats ("Assignment coding details"). It runs on its own, with
@@ -90,12 +98,12 @@ Every placeholder class says so in its Javadoc.
 
 ## Integration notes (for the integrator)
 
-1. **Cancelling a class → bookings.** The Instructor module never imports Student-module classes. `ClassScheduleService` calls a `ClassCancellationListener` instead. The Student module's booking service should `implements ClassCancellationListener`. It is registered in one line in `InstructorDashboardFrame.createScreens()`:
+1. **Cancelling a class → bookings.** The Instructor module never imports Student-module classes. `ClassScheduleService` calls a `ClassCancellationListener` instead. The Student module's booking service should `implements ClassCancellationListener`. It is registered in one line in `InstructorModule.getMenuEntries()`:
    `scheduleService.setCancellationListener(new BookingService(bookingRepo, new PaymentRepository()));`
 2. **BookedSeat.** The Student module should add 1 when a booking is made and subtract 1 when a booking is cancelled. The Instructor module keeps the stored value when editing a class and sets it to 0 when cancelling.
 3. **problem.txt.** The Facilities Officer module can reuse `FacilityProblem` and `FacilityProblemRepository`; it changes `Status` and `UpdateDate`.
 4. **Methods the Instructor module calls on other modules:** `Booking.getStudentId() / getClassId() / getPaymentId() / isActive()`, `BookingRepository.findByClass()`, `Rating` getters, `RatingRepository.findByInstructor()`, `StaffRepository.findInstructor()`, `StudentRepository.findById()`, `Student` getters.
-5. **Login and logout.** Login should call `user.openDashboard()` (polymorphism). Logout opens `gui.common.LoginFrame`. If the shared login class has another name, change that one line in `InstructorDashboardFrame.logout()`.
+5. **Login and logout.** Done by the shell: `LoginScreen` logs in through `AuthService`, `MainWindow` opens the module of `user.getRole()`, and the sidebar's Log out returns to the login screen.
 6. **IDs.** New IDs are the highest existing number plus one (`CL038`, `PB019`), created by `FileRepository.nextId()`.
 
 ## Where the OOP concepts are (for the report and Q&A)
@@ -104,7 +112,7 @@ Every placeholder class says so in its Javadoc.
 | --- | --- |
 | Encapsulation | All fields private. Setters check values. `ClassSession.assignId` works only once. Status changes only through `cancel()` |
 | Inheritance | `User` → `Staff` → `Instructor`, `User` → `Student`. `FileRepository<T>` → 7 repositories. `DateRangeCriteria<T>` → 3 criteria. `SdamsException` → 4 exceptions. `BasePanel` → 5 screens. `EntityTableModel<T>` → 4 table models |
-| Polymorphism | `User.openDashboard()`. `BasePanel.refresh()` called by the dashboard for any screen. `FileRepository.parseLine()`. `SearchCriteria.matches()`. `toFileLine()`. `Staff` hooks `getSpecializationField()` / `getExperienceField()` |
+| Polymorphism | `User.getRole()` (the shell opens the module that matches the answer). `BasePanel.refresh()` called by the shell for any screen, through `InstructorPage.onShow()`. `FileRepository.parseLine()`. `SearchCriteria.matches()`. `toFileLine()`. `Staff` hooks `getSpecializationField()` / `getExperienceField()` |
 | Abstraction | Interfaces `FileStorable`, `Searchable`, `FileValue`, `SearchCriteria<T>`, `ClassCancellationListener`. Abstract classes `User`, `Staff`, `FileRepository`, `DateRangeCriteria`, `BasePanel`, `EntityTableModel` |
 | Generics | `FileRepository<T extends FileStorable>`, `EntityTableModel<T>`, `SearchCriteria<T>`, `DataFormat.parseEnum(...)` |
 | Overloading | `search(id, String)` / `search(id, criteria)`, `getSummary(id)` / `getSummary(id, criteria)`, two constructors each in `ClassSession` and `FacilityProblem`, `DateUtil.format(...)` |

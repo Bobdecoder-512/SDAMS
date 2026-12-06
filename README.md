@@ -2,6 +2,15 @@
 
 A file-based management system for a self-defence academy. It handles staff, students, class schedules, bookings, payments, ratings, equipment inventory, problem reports, and attendance.
 
+## Running the application
+
+Needs a JDK 17 or newer. From the project folder run `./run.sh` (macOS / Linux) or `run.bat` (Windows),
+or `javac -encoding UTF-8 -d out $(find src -name "*.java")` then `java -cp out sdams.Main`.
+Log in with a staff ID or student ID from `data/staff.txt` or `data/student.txt`
+(for example Instructor `I004` / `Wong@004`). How the window, login and role modules fit together,
+and how to add your own module, is in [docs/framework/README.md](docs/framework/README.md).
+
+
 ## Table of Contents
 - [Data Files](#data-files)
 - [Role Access](#role-access)

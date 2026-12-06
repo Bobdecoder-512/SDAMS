@@ -35,6 +35,7 @@ public abstract class Staff extends User {
         this.dateHired = Objects.requireNonNull(dateHired, "dateHired");
     }
 
+    @Override
     public Role getRole() {
         return role;
     }

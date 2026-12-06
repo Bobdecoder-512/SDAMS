@@ -1,9 +1,8 @@
 package sdams.model;
 
 import java.time.LocalDate;
-import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
 import sdams.model.enums.Gender;
+import sdams.model.enums.Role;
 import sdams.util.DataFormat;
 import sdams.util.DateUtil;
 
@@ -51,12 +50,11 @@ public class Student extends User {
     }
 
     /**
-     * The real Student dashboard belongs to the Student module.
+     * Students log in through student.txt and always have the Student role. The
+     * Student module keeps this method when it replaces this placeholder class.
      */
     @Override
-    public void openDashboard() {
-        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null,
-                "The Student dashboard is provided by the Student module.",
-                "Student Module", JOptionPane.INFORMATION_MESSAGE));
+    public Role getRole() {
+        return Role.STUDENT;
     }
 }
