@@ -1,8 +1,10 @@
 package sdams.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import sdams.model.Instructor;
+import sdams.model.PlaceholderStaff;
 import sdams.model.Staff;
 import sdams.model.enums.Discipline;
 import sdams.model.enums.Gender;
@@ -12,11 +14,14 @@ import sdams.util.DataFormat;
 import sdams.util.DateUtil;
 
 /**
- * PLACEHOLDER of the shared framework's repository for staff.txt. Replace at
- * integration. This placeholder only builds {@link Instructor} objects; staff
- * of other roles belong to other modules and are skipped.
+ * Repository for staff.txt. It builds an {@link Instructor} for instructors and
+ * a {@link PlaceholderStaff} for every other role, so everyone in the file can
+ * log in. When another module adds its own {@link Staff} subclass, add one case
+ * to {@link #parseLine(String[])}.
  *
- * @author Su Simin (TP095292) - placeholder for the shared framework
+ * <p>Read-only for now: writing staff is the Admin module's job.
+ *
+ * @author Su Simin (TP095292) - placeholder for the shared framework, extended at integration
  */
 public class StaffRepository extends FileRepository<Staff> {
 
@@ -29,14 +34,11 @@ public class StaffRepository extends FileRepository<Staff> {
     }
 
     /**
-     * This placeholder is read-only: it skips staff of other roles, so saving
-     * would delete them from staff.txt. Writing staff is the Admin's job.
-     *
-     * @throws UnsupportedOperationException always
+     * @throws UnsupportedOperationException always, until the Admin module takes over writing staff
      */
     @Override
     public void saveAll(List<Staff> items) {
-        throw new UnsupportedOperationException("staff.txt is read-only in the Instructor module.");
+        throw new UnsupportedOperationException("staff.txt is read-only until the Admin module writes staff.");
     }
 
     /**
@@ -51,10 +53,16 @@ public class StaffRepository extends FileRepository<Staff> {
     protected Staff parseLine(String[] f) {
         DataFormat.requireFields(f, 10);
         Role role = DataFormat.parseEnum(Role.class, f[3]);
-        if (role != Role.INSTRUCTOR) {
-            return null; // other roles belong to other modules
+        Gender gender = DataFormat.parseEnum(Gender.class, f[5]);
+        LocalDate dateHired = DateUtil.parseDate(f[7]);
+        switch (role) {
+            case INSTRUCTOR:
+                return new Instructor(f[0], f[1], f[2], f[4], gender, dateHired,
+                        DataFormat.parseEnum(Discipline.class, f[8]), Integer.parseInt(f[9]));
+            case STUDENT:
+                throw new IllegalArgumentException("Student is not a staff role");
+            default:
+                return new PlaceholderStaff(f[0], f[1], f[2], role, f[4], gender, DataFormat.nullable(f[6]), dateHired);
         }
-        return new Instructor(f[0], f[1], f[2], f[4], DataFormat.parseEnum(Gender.class, f[5]),
-                DateUtil.parseDate(f[7]), DataFormat.parseEnum(Discipline.class, f[8]), Integer.parseInt(f[9]));
     }
 }

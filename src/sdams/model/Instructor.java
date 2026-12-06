@@ -2,8 +2,6 @@ package sdams.model;
 
 import java.time.LocalDate;
 import java.util.Objects;
-import javax.swing.SwingUtilities;
-import sdams.gui.instructor.InstructorDashboardFrame;
 import sdams.model.enums.Discipline;
 import sdams.model.enums.Gender;
 import sdams.model.enums.Role;
@@ -59,13 +57,5 @@ public class Instructor extends Staff {
     @Override
     protected Object getExperienceField() {
         return yearsOfExperience;
-    }
-
-    /**
-     * Opens the Instructor dashboard on the Swing event thread.
-     */
-    @Override
-    public void openDashboard() {
-        SwingUtilities.invokeLater(() -> new InstructorDashboardFrame(this).setVisible(true));
     }
 }
