@@ -36,7 +36,7 @@ public class ManagerModule implements RoleModule {
         return Arrays.asList(
                 new MenuEntry("dashboard", "Dashboard", () -> DashboardPage.placeholder(NAME)),
                 new MenuEntry("administrators", "Administrators", () -> new PlaceholderPage("Administrators", NAME)),
-                new MenuEntry("staff-report", "Staff Report", () -> new PlaceholderPage("Staff Report", NAME)),
-                new MenuEntry("revenue-report", "Revenue Report", () -> new PlaceholderPage("Revenue Report", NAME)));
+                new MenuEntry("staff-report", "Staff Report", () -> new StaffReportPage()),
+                new MenuEntry("revenue-report", "Revenue Report", () -> new RevenueReportPage()));
     }
 }
