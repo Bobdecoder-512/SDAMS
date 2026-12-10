@@ -34,6 +34,7 @@ public class ManagerJFrame extends javax.swing.JFrame {
         StaffRep = new javax.swing.JButton();
         RevRep = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
+        CloseWindow = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -55,6 +56,11 @@ public class ManagerJFrame extends javax.swing.JFrame {
         jLabel2.setFont(new java.awt.Font("Copperplate Gothic Bold", 0, 48)); // NOI18N
         jLabel2.setText("MANAGER  SYSTEM");
 
+        CloseWindow.setBackground(new java.awt.Color(255, 0, 0));
+        CloseWindow.setForeground(new java.awt.Color(255, 255, 255));
+        CloseWindow.setText("Close");
+        CloseWindow.addActionListener(this::CloseWindowActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -71,12 +77,15 @@ public class ManagerJFrame extends javax.swing.JFrame {
                         .addGap(149, 149, 149)
                         .addComponent(ManageAdmin))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(200, 200, 200)
-                        .addComponent(RevRep))
-                    .addGroup(layout.createSequentialGroup()
                         .addGap(214, 214, 214)
                         .addComponent(StaffRep)))
                 .addContainerGap(55, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(200, 200, 200)
+                .addComponent(RevRep)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(CloseWindow)
+                .addGap(26, 26, 26))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -85,13 +94,19 @@ public class ManagerJFrame extends javax.swing.JFrame {
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(30, 30, 30)
-                .addComponent(ManageAdmin)
-                .addGap(34, 34, 34)
-                .addComponent(StaffRep)
-                .addGap(41, 41, 41)
-                .addComponent(RevRep)
-                .addContainerGap(40, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(30, 30, 30)
+                        .addComponent(ManageAdmin)
+                        .addGap(34, 34, 34)
+                        .addComponent(StaffRep)
+                        .addGap(41, 41, 41)
+                        .addComponent(RevRep)
+                        .addContainerGap(40, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(CloseWindow)
+                        .addGap(19, 19, 19))))
         );
 
         pack();
@@ -105,11 +120,20 @@ public class ManagerJFrame extends javax.swing.JFrame {
 
     private void StaffRepActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StaffRepActionPerformed
         // TODO add your handling code here:
+        java.awt.EventQueue.invokeLater(() -> new StaffReportJFrame().setVisible(true));
+        dispose();
     }//GEN-LAST:event_StaffRepActionPerformed
 
     private void RevRepActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RevRepActionPerformed
         // TODO add your handling code here:
+        java.awt.EventQueue.invokeLater(() -> new RevenueReportJFrame().setVisible(true));
+        dispose();
     }//GEN-LAST:event_RevRepActionPerformed
+
+    private void CloseWindowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CloseWindowActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_CloseWindowActionPerformed
 
     /**
      * @param args the command line arguments
@@ -137,6 +161,7 @@ public class ManagerJFrame extends javax.swing.JFrame {
 //    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton CloseWindow;
     private javax.swing.JButton ManageAdmin;
     private javax.swing.JButton RevRep;
     private javax.swing.JButton StaffRep;
