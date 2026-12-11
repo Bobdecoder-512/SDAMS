@@ -7,13 +7,17 @@ package GUI;
 import java.io.*;
 import javax.swing.JOptionPane;
 import javax.swing.table.*;
+import LogicCode.ManagerControl;
+import Model.Payment;
+import java.io.IOException;
+import java.util.*;
 
 /**
  *
  * @author Bob Lau
  */
 public class RevenueReportJFrame extends javax.swing.JFrame {
-    
+    private ManagerControl managerController;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RevenueReportJFrame.class.getName());
 
     /**
@@ -21,6 +25,7 @@ public class RevenueReportJFrame extends javax.swing.JFrame {
      */
     public RevenueReportJFrame() {
         initComponents();
+        managerController = new ManagerControl("staff.txt","payment.txt");
         loadTable();
     }
 
@@ -199,69 +204,85 @@ public class RevenueReportJFrame extends javax.swing.JFrame {
 
     private void GenerateBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_GenerateBtnActionPerformed
         // TODO add your handling code here:
-        String searchyear = searchYear.getText().trim();
-        String searchmonth = searchMonth.getText().trim();
-        double totalPaid = 0;
-        double totalOutstanding = 0;
-        double highestPaid = 1.00;
-        double lowestPaid = 1000000.00;
-        int numPaid = 0;
-        int numOuts = 0;
+        try {
+            String yearText = searchYear.getText().trim();
+            String monthText = searchMonth.getText().trim();
 
-        DefaultTableModel model = (DefaultTableModel)RevenueTable.getModel();
-        model.setRowCount(0);
+            int year = 0;
+            int month = 0;
 
-        try(BufferedReader buffread = new BufferedReader(new FileReader("payment.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 9)continue;
-                if("null".equals(data[5]))continue;
-                
-                String[] Paydate;
-                Paydate = data[5].split("\\/");
-                if(Paydate.length < 3)continue;
-                
-                boolean check_year = Paydate[2].equals(searchyear) || searchyear.isEmpty();
-                boolean check_month = Paydate[1].equals(searchmonth) || searchmonth.isEmpty();
-                
-                if(check_year && check_month){
-                    Object[] tableRow = {data[0],data[1],data[2],data[4],data[5],data[6],data[7],data[8]};
-                    model.addRow(tableRow);
-                    
-                    //display the report result
-                    double count_amount = Double.parseDouble(data[4].trim());
-                    if("Paid".equals(data[7])){
-                        totalPaid += count_amount;
-                        numPaid += 1;
-                        if(count_amount > highestPaid){
-                            highestPaid = count_amount;
-                        }
-                        if(count_amount < lowestPaid){
-                            lowestPaid = count_amount;
-                        }
-                    }else if("Pending".equals(data[7])){
-                        numOuts += 1;
-                        totalOutstanding += count_amount;
-                    }
+            // Validate year
+            if (!yearText.isEmpty() && !yearText.equalsIgnoreCase("Search")) {
+                year = Integer.parseInt(yearText);
+                if (year <= 0) {
+                    JOptionPane.showMessageDialog(this,"Please enter a valid year.");
+                    return;
                 }
-                
             }
-            
-        TotalPaid.setText("Total Paid Amount is RM" + totalPaid);
-        TotalOutstanding.setText("Total Outstanding Amount: RM" + totalOutstanding);
-        HighestPaid.setText("Highest Paid Amount: RM" + highestPaid);
-        LowestPaid.setText("Lowest Paid Amount: RM" + lowestPaid);
-        TotalNumPaid.setText("Total number of Completed Payment: " + numPaid);
-        TotalNumOutS.setText("Total number of Outstanding Payment: " + numOuts);
-            
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
-        }
 
-        RevenueTable.setModel(model);
+            // Validate month
+            if (!monthText.isEmpty() && !monthText.equalsIgnoreCase("Search")) {
+                month = Integer.parseInt(monthText);
+                if (month < 1 || month > 12) {
+                    JOptionPane.showMessageDialog(this,"Month must be between 1 and 12.");
+                    return;
+                }
+            }
+
+            // 1. Search payment records through Service
+            ArrayList<Payment> payments = managerController.getRevenueReportService().searchPayments(year, month);
+
+            // 2. Display payment records
+            DefaultTableModel model = (DefaultTableModel) RevenueTable.getModel();
+            model.setRowCount(0);
+
+            for (Payment payment : payments) {
+                Object[] row = {
+                    payment.getPaymentID(),
+                    payment.getStudentID(),
+                    payment.getClassID(),
+                    String.format("%.2f", payment.getAmount()),
+                    payment.getBillingDate(),
+                    payment.getPaymentDate(),
+                    payment.getStatus(),
+                    payment.getPaymentMethod()
+                };
+                model.addRow(row);
+            }
+
+            // 3. Generate report through Service
+            Map<String, Number> report = managerController.getRevenueReportService().generateRevenueReport(payments);
+
+            double totalPaid = report.get("totalPaid").doubleValue();
+            double totalOutstanding = report.get("totalOutstanding").doubleValue();
+            double highestPaid = report.get("highestPaid").doubleValue();
+            double lowestPaid = report.get("lowestPaid").doubleValue();
+            int numPaid = report.get("numPaid").intValue();
+            int numOutstanding = report.get("numOutstanding").intValue();
+
+            // 4. Display report results
+            TotalPaid.setText("Total Paid Amount: RM" + String.format("%.2f", totalPaid));
+
+            TotalOutstanding.setText("Total Outstanding Amount: RM"+ String.format("%.2f", totalOutstanding));
+
+            HighestPaid.setText("Highest Paid Amount: "+ (numPaid == 0 ? "N/A" : "RM" + String.format("%.2f", highestPaid)));
+
+            LowestPaid.setText("Lowest Paid Amount: "+ (numPaid == 0 ? "N/A" : "RM" + String.format("%.2f", lowestPaid)));
+
+            TotalNumPaid.setText("Total number of Completed Payment: " + numPaid);
+
+            TotalNumOutS.setText("Total number of Outstanding Payment: " + numOutstanding);
+
+            if (payments.isEmpty()) {
+                JOptionPane.showMessageDialog(this,"No payment records found.");
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,"Please enter numbers only for Year and Month.");
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Error retrieving payment records: " + e.getMessage());
+        }
     }//GEN-LAST:event_GenerateBtnActionPerformed
 
     private void ExitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitBtnActionPerformed
@@ -271,26 +292,35 @@ public class RevenueReportJFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_ExitBtnActionPerformed
 
     public final void loadTable(){
-        DefaultTableModel model = (DefaultTableModel)RevenueTable.getModel();
+        DefaultTableModel model = (DefaultTableModel) RevenueTable.getModel();
         model.setRowCount(0);
-        
-        try(BufferedReader buffread = new BufferedReader(new FileReader("payment.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 9)continue;
-                
-                if(!"null".equals(data[3])){
-                    Object[] tableRow = {data[0],data[1],data[2],data[4],data[5],data[6],data[7],data[8]};
-                    model.addRow(tableRow);
+
+        try {
+            ArrayList<Payment> payments = managerController.getRevenueReportService().getAllPayments();
+
+            for (Payment payment : payments) {
+                // Preserve your original condition:
+                // Only display records with a valid Booking ID
+                if (payment.getBookingID() == null || payment.getBookingID().equalsIgnoreCase("null")) {
+                    continue;
                 }
+
+                Object[] row = {
+                    payment.getPaymentID(),
+                    payment.getStudentID(),
+                    payment.getClassID(),
+                    String.format("%.2f", payment.getAmount()),
+                    payment.getBillingDate(),
+                    payment.getPaymentDate(),
+                    payment.getStatus(),
+                    payment.getPaymentMethod()
+                };
+                model.addRow(row);
             }
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Error loading payment records: " + e.getMessage());
         }
-        
-        RevenueTable.setModel(model);
     }
     
     /**

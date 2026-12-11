@@ -1,11 +1,11 @@
 package GUI;
 
 
-import LogicCode.Manager;
-import LogicCode.FileHandling;
 import java.awt.HeadlessException;
 import java.io.IOException;
 import javax.swing.JOptionPane;
+import LogicCode.*;
+import Model.*;
 
 
 /*
@@ -18,6 +18,8 @@ import javax.swing.JOptionPane;
  * @author Bob Lau
  */
 public class CreateAdminJFrame extends javax.swing.JFrame {
+    
+    private ManagerControl controller = new ManagerControl("Staff.txt","Payment.txt");
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CreateAdminJFrame.class.getName());
 
@@ -169,58 +171,64 @@ public class CreateAdminJFrame extends javax.swing.JFrame {
     private void CreateAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CreateAdminActionPerformed
         // TODO add your handling code here:
         
-        try{
-            //get valid input from user
-            int error_count = 0;
-            String error_prompt = "";
-            
-            //get name
-            String admin_name = adminName1.getText().trim();
-            if(admin_name.isEmpty() || !admin_name.matches("[a-zA-Z ]+")){
-                error_count += 1;
-                error_prompt += "Please enter a name\n";
-            }
-            
-            //get contact
-            String admin_contact = ContactNum1.getText().trim();
-            if(Manager.validateContact(admin_contact) == 1){
-                error_count += 1;
-                error_prompt += "Please enter a valid contact number\n";
-            }
-            
-            //get gender
-            String admin_gender = "";
-            if(Male.isSelected()){
-                admin_gender = "M";
-            }else if(Female.isSelected()){
-                admin_gender = "F";
-            }else{
-                error_count += 1;
-                error_prompt += "Please select a gender\n";
-            }
-            
-            //fix value or auto generated
-            String admin_ID = Manager.generateAdminID();
-            String admin_password = Manager.generatePassword(admin_name, admin_ID);
-            String admin_role = "Admin";
-            String admin_shift = "null";
-            String admin_hireDate = Manager.generateHireDate();
-            String admin_spec = "null", admin_YOE = "null";
-            
-            if(error_count == 0){
-                FileHandling.wrtieFile("staff.txt", admin_ID+"|"+admin_name+"|"+admin_password+"|"+admin_role+"|"+admin_contact+"|"+admin_gender+"|"+admin_shift+"|"
-                +admin_hireDate+"|"+admin_spec+"|"+admin_YOE);
-                JOptionPane.showMessageDialog(this, "Successful create admin");
-                java.awt.EventQueue.invokeLater(() -> new AdminManagementJFrame().setVisible(true));
-                this.dispose();
-            }else{
-                JOptionPane.showMessageDialog(this, error_prompt);
-            }
-        }catch(HeadlessException e){
-                JOptionPane.showMessageDialog(this, "Write File error please create again!");
-        } catch (IOException ex) {//when my generate id got error
-            System.getLogger(CreateAdminJFrame.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+         try {
+        String error_prompt = "";
+
+        // 1. Get and validate name
+        String admin_name = adminName1.getText().trim();
+        if (admin_name.isEmpty() || !admin_name.matches("[a-zA-Z ]+")) {
+            error_prompt += "Please enter a valid name.\n";
         }
+
+        // 2. Get and validate contact number
+        String admin_contact = ContactNum1.getText().trim();
+        if (Manager.validateContact(admin_contact) == 1) {
+            error_prompt += "Please enter a valid contact number.\n";
+        }
+
+        // 3. Get gender
+        String admin_gender = "";
+        if (Male.isSelected()) {
+            admin_gender = "M";
+        } else if (Female.isSelected()) {
+            admin_gender = "F";
+        } else {
+            error_prompt += "Please select a gender.\n";
+        }
+
+        // 4. Display validation errors
+        if (!error_prompt.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                error_prompt,
+                "Invalid Input",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // 5. Generate admin information
+        String admin_ID = Manager.generateAdminID();
+        String admin_password = Manager.generatePassword(admin_name, admin_ID);
+        String admin_hireDate = Manager.generateHireDate();
+
+
+        // 7. Send object to Service layer
+       controller.getStaffManagementService().addAdministrator(admin_ID,admin_name,admin_password,admin_contact,admin_gender,admin_hireDate);
+
+        // 8. Show success message
+        JOptionPane.showMessageDialog(this,"Successfully created admin!\nAdmin ID: " + admin_ID);
+
+        // 9. Return to Admin Management page
+        java.awt.EventQueue.invokeLater(() ->new AdminManagementJFrame().setVisible(true));
+        this.dispose();
+
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this,"Unable to save admin information. Please try again.");
+
+    } catch (IllegalArgumentException e) {
+        JOptionPane.showMessageDialog(this,e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+    }
     }//GEN-LAST:event_CreateAdminActionPerformed
 
     private void ExitToAdminManageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitToAdminManageActionPerformed

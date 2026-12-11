@@ -7,12 +7,18 @@ package GUI;
 import java.io.*;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import LogicCode.*;
+import Model.Staff;
+import Service.StaffReport;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
  * @author Bob Lau
  */
 public class StaffReportJFrame extends javax.swing.JFrame {
+    private ManagerControl managerController;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(StaffReportJFrame.class.getName());
 
@@ -21,6 +27,7 @@ public class StaffReportJFrame extends javax.swing.JFrame {
      */
     public StaffReportJFrame() {
         initComponents();
+        managerController = new ManagerControl("Staff.txt","Payment.txt");
         loadTable();
     }
 
@@ -239,61 +246,26 @@ public class StaffReportJFrame extends javax.swing.JFrame {
     private void searchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchActionPerformed
         // TODO add your handling code here:
         String searchWord = searchTerm.getSelectedItem().toString();
-        int column;
-
-        switch(searchWord){
-            case "All": column = 11;break;
-            case "ID": column = 0;break;
-            case "Name": column = 1;break;
-            case "Role": column = 3;break;
-            case "Gender": column = 5;break;
-            case "Shift": column = 6;break;
-            case "Specialization": column = 8;break;
-            default: return;
-        }
-
         String searchKey = searchBar.getText().trim();
 
-        DefaultTableModel model = (DefaultTableModel)jTable1.getModel();
-        model.setRowCount(0);
-
-        try(BufferedReader buffread = new BufferedReader(new FileReader("staff.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 10)continue;
-                
-                //search the row
-                if("All".equals(searchWord) && searchKey.isEmpty()){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }else if("ID".equals(searchWord) && data[column].contains(searchKey)){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }else if("Name".equals(searchWord) && data[column].contains(searchKey)){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }else if("Role".equals(searchWord) && data[column].contains(searchKey)){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }else if("Gender".equals(searchWord) && data[column].contains(searchKey)){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }else if("Shift".equals(searchWord) && data[column].contains(searchKey)){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }else if("Specialization".equals(searchWord) && data[column].contains(searchKey)){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }
+        try {
+            List<Staff> results;
+            if (searchKey.isEmpty()) {
+                // Empty keyword: show all staff
+                results = managerController.getStaffReportService().getAllStaff();
+            } else {
+                // Search according to selected category
+                results = managerController.getStaffReportService().searchStaff(searchWord, searchKey);
             }
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
-        }
 
-        jTable1.setModel(model);
+            displayStaff(results);
+            if (results.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No staff found.");
+            }
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Search error: " + e.getMessage());
+        }
     }//GEN-LAST:event_searchActionPerformed
 
     private void ExitToAdminManageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitToAdminManageActionPerformed
@@ -304,71 +276,56 @@ public class StaffReportJFrame extends javax.swing.JFrame {
 
     private void ShowReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ShowReportActionPerformed
         // TODO add your handling code here:
-        try(BufferedReader buffread = new BufferedReader(new FileReader("staff.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            int Staff_Total = 0;
-            int Admin_Total = 0;
-            int Instructor_Total = 0;
-            int FO_Total = 0;
-            int AO_Total = 0;
-            
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 10)continue;
-                
-                //count the number of staff
-                Staff_Total += 1;
-                
-                if(null != data[3])switch (data[3]) {
-                    case "Admin":
-                        Admin_Total += 1;
-                        break;
-                    case "Instructor":
-                        Instructor_Total += 1;
-                        break;
-                    case "Facilities Officer":
-                        FO_Total += 1;
-                        break;
-                    case "Attendance Officer":
-                        AO_Total += 1;
-                        break;
-                    default:
-                        break;
-                }
-            }
-            
-            TotalStaff.setText(Integer.toString(Staff_Total));
-            TotalAdmin.setText(Integer.toString(Admin_Total));
-            TotalIns.setText(Integer.toString(Instructor_Total));
-            TotalFac.setText(Integer.toString(FO_Total));
-            TotalAtt.setText(Integer.toString(AO_Total));
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
+        try {
+            StaffReport reportService = managerController.getStaffReportService();
+
+            Map<String, Integer> counts = reportService.countStaffByRole();
+
+            int total = reportService.getTotalStaff();
+
+            TotalStaff.setText(String.valueOf(total));
+            TotalAdmin.setText(String.valueOf(counts.get("Admin")));
+            TotalIns.setText(String.valueOf(counts.get("Instructor")));
+            TotalFac.setText(String.valueOf(counts.get("Facilities Officer")));
+            TotalAtt.setText(String.valueOf(counts.get("Attendance Officer")));
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Unable to generate staff report: " + e.getMessage());
         }
     }//GEN-LAST:event_ShowReportActionPerformed
 
     public final void loadTable(){
-        DefaultTableModel model = (DefaultTableModel)jTable1.getModel();
-        model.setRowCount(0);
-        
-        try(BufferedReader buffread = new BufferedReader(new FileReader("staff.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 10)continue;
-                
-                if(!"null".equals(data[3])){
-                    Object[] tableRow = {data[0],data[1],data[3],data[4],data[5],data[6],data[7],data[8],data[9]};
-                    model.addRow(tableRow);
-                }
-            }
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
+        try {
+            List<Staff> staffList = managerController.getStaffReportService().getAllStaff();
+            displayStaff(staffList);
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Error loading staff: " + e.getMessage());
         }
-        
-        jTable1.setModel(model);
+    }
+
+    private void displayStaff(List<Staff> staffList) {
+
+        DefaultTableModel model =
+            (DefaultTableModel) jTable1.getModel();
+
+        model.setRowCount(0);
+
+        for (Staff staff : staffList) {
+
+            Object[] tableRow = {
+                staff.getStaffID(),
+                staff.getName(),
+                staff.getRole(),
+                staff.getContactNumber(),
+                staff.getGender(),
+                staff.getShift(),
+                staff.getDateHired(),
+                staff.getSpecialization(),
+                staff.getYearOfExperience()
+            };
+            model.addRow(tableRow);
+        }
     }
     
     /**

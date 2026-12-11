@@ -5,6 +5,8 @@ import java.io.*;
 import java.util.*;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import LogicCode.*;
+import Model.Staff;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -17,6 +19,8 @@ import javax.swing.table.DefaultTableModel;
  */
 public class ManageAdminJFrame extends javax.swing.JFrame {
     
+    private ManagerControl managerController;
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ManageAdminJFrame.class.getName());
 
     /**
@@ -24,6 +28,7 @@ public class ManageAdminJFrame extends javax.swing.JFrame {
      */
     public ManageAdminJFrame() {
         initComponents();
+        managerController = new ManagerControl("Staff.txt","Payment.txt");
         loadTable();
     }
 
@@ -202,49 +207,55 @@ public class ManageAdminJFrame extends javax.swing.JFrame {
     private void searchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchActionPerformed
         // TODO add your handling code here:
         String searchWord = searchTerm.getSelectedItem().toString();
-        int column;
-        
-        switch(searchWord){
-            case "All": column = 11;break;
-            case "ID": column = 0;break;
-            case "Name": column = 1;break;
-            case "Gender": column = 5;break;
-            default: return;
-        }
-        
-        String searchKey = searchBar.getText().trim();
-        
-        DefaultTableModel model = (DefaultTableModel)jTable1.getModel();
-        model.setRowCount(0);
-        
-        try(BufferedReader buffread = new BufferedReader(new FileReader("staff.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 10)continue;
-                
-                //search the row
-                if("All".equals(searchWord) && "Admin".equals(data[3]) && searchKey.isEmpty()){
-                    Object[] tableRow = {data[0],data[1],data[4],data[5],data[7]};
-                    model.addRow(tableRow);
-                }else if("ID".equals(searchWord) && data[column].contains(searchKey) && "Admin".equals(data[3])){
-                    Object[] tableRow = {data[0],data[1],data[4],data[5],data[7]};
-                    model.addRow(tableRow);
-                }else if("Name".equals(searchWord) && data[column].contains(searchKey) && "Admin".equals(data[3])){
-                    Object[] tableRow = {data[0],data[1],data[4],data[5],data[7]};
-                    model.addRow(tableRow);
-                }else if("Gender".equals(searchWord) && data[column].contains(searchKey) && "Admin".equals(data[3])){
-                    Object[] tableRow = {data[0],data[1],data[4],data[5],data[7]};
-                    model.addRow(tableRow);
-                }
-                
+        String searchKey = searchBar.getText().trim().toLowerCase();
+
+        // Reload all administrators first
+        loadTable();
+
+        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+
+        // Empty keyword means display all records
+        if (searchKey.isEmpty())return;
+
+        // Search from bottom to top so row indexes remain valid
+        for (int i = model.getRowCount() - 1; i >= 0; i--) {
+            boolean match = false;
+
+            String id = model.getValueAt(i, 0).toString().toLowerCase();
+            String name = model.getValueAt(i, 1).toString().toLowerCase();
+            String contact = model.getValueAt(i, 2).toString().toLowerCase();
+            String gender = model.getValueAt(i, 3).toString().toLowerCase();
+            String hireDate = model.getValueAt(i, 4).toString().toLowerCase();
+
+            switch (searchWord) {
+                case "All":
+                    match = id.contains(searchKey)
+                         || name.contains(searchKey)
+                         || contact.contains(searchKey)
+                         || gender.contains(searchKey)
+                         || hireDate.contains(searchKey);
+                    break;
+
+                case "ID":
+                    match = id.contains(searchKey);
+                    break;
+
+                case "Name":
+                    match = name.contains(searchKey);
+                    break;
+
+                case "Gender":
+                    match = gender.contains(searchKey);
+                    break;
+
+                default:
+                    return;
             }
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
+
+            if (!match) {
+                model.removeRow(i);
+            }
         }
-        
-        jTable1.setModel(model);
     }//GEN-LAST:event_searchActionPerformed
 
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
@@ -269,63 +280,80 @@ public class ManageAdminJFrame extends javax.swing.JFrame {
 
     private void updateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateActionPerformed
         // TODO add your handling code here:
-        DefaultTableModel model = (DefaultTableModel)jTable1.getModel();
         int row = jTable1.getSelectedRow();
-        if(row!=-1){
-            model.setValueAt(Name.getText(),row,1);
-            model.setValueAt(Contact.getText(),row,2);
-            String admin_gender = "";
-            if(Male.isSelected()){
-                model.setValueAt("M",row,3);
-            }
-            if(Female.isSelected()){
-                model.setValueAt("F",row,3);
-            }
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select an administrator.");
+            return;
+        }
+
+        // Validate input
+        String newName = Name.getText().trim();
+        String newContact = Contact.getText().trim();
+
+        if (newName.isEmpty() || !newName.matches("[a-zA-Z ]+")) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid name.");
+            return;
+        }
+
+        if (Manager.validateContact(newContact) == 1) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid contact number.");
+            return;
+        }
+
+        String newGender = "";
+
+        if (Male.isSelected()) {
+            newGender = "M";
+        } else if (Female.isSelected()) {
+            newGender = "F";
+        } else {
+            JOptionPane.showMessageDialog(this, "Please select a gender.");
+            return;
+        }
+
+        // Get selected Admin ID
+        int modelRow = jTable1.convertRowIndexToModel(row);
+        String adminID = jTable1.getModel().getValueAt(modelRow, 0).toString();
+
+        try {
+            managerController.getStaffManagementService().updateAdministrator(adminID,newName,newContact,newGender);
+            JOptionPane.showMessageDialog(this, "Admin updated successfully!");
+            loadTable();
+
+        } catch (IOException | IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this,"Unable to update admin: " + e.getMessage());
         }
     }//GEN-LAST:event_updateActionPerformed
 
     private void deleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteActionPerformed
         // TODO add your handling code here:
-        DefaultTableModel model = (DefaultTableModel)jTable1.getModel();
         int row = jTable1.getSelectedRow();
-        if(row ==-1){
-            JOptionPane.showMessageDialog(this, "Select some row");return;
-        }
-        
-        String admin_id = jTable1.getValueAt(row, 0).toString();
-        
-        int confirm = JOptionPane.showConfirmDialog(this, "Delete " + admin_id + "?", "Confirm", JOptionPane.YES_NO_OPTION);
-        if (confirm != JOptionPane.YES_OPTION) return;
-        
-        List<String> keep = new ArrayList<>();//this array list is use to keep the data temporary
-        
-        //read the file and keep everything in the temporary array list except the row that want to delete
-        try(BufferedReader buffread = new BufferedReader(new FileReader("staff.txt"))){
-            String header = buffread.readLine();
-            if (header != null) keep.add(header);//keep the header
-            
-            String line;
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length > 0 && data[0].equals(admin_id))continue;
-                keep.add(line);
-            }
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
-        }
-        
-        //wrtie the array list back to the file, so that the deleted row will not exist in the file
-        try (BufferedWriter buffwriter = new BufferedWriter(new FileWriter("staff.txt"))) {
-            for (String l : keep) {
-                buffwriter.write(l);
-                buffwriter.newLine();
-            }
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error writing file: " + e.getMessage());
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select an administrator.");
+            return;
         }
 
-        loadTable();
-        JOptionPane.showMessageDialog(this, "Deleted successfully.");
+        int modelRow = jTable1.convertRowIndexToModel(row);
+        String adminID = jTable1.getModel().getValueAt(modelRow, 0).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(this,"Are you sure you want to delete " + adminID + "?","Confirm Delete",JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION)return;
+
+        try {
+            managerController.getStaffManagementService().deleteAdministrator(adminID);
+
+            JOptionPane.showMessageDialog(this, "Admin deleted successfully!");
+            loadTable();
+            Name.setText("");
+            Contact.setText("");
+            buttonGroup1.clearSelection();
+
+        } catch (IOException | IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this,"Unable to delete admin: " + e.getMessage());
+        }
     }//GEN-LAST:event_deleteActionPerformed
 
     private void ExitToAdminManageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitToAdminManageActionPerformed
@@ -339,22 +367,17 @@ public class ManageAdminJFrame extends javax.swing.JFrame {
         DefaultTableModel model = (DefaultTableModel)jTable1.getModel();
         model.setRowCount(0);
         
-        try(BufferedReader buffread = new BufferedReader(new FileReader("staff.txt"))){
-            buffread.readLine();//skip the header
-            String line;
-            while((line = buffread.readLine()) != null){
-                String[] data = line.split("\\|");
-                if(data.length < 10)continue;
-                
-                if("Admin".equals(data[3])){
-                    Object[] tableRow = {data[0],data[1],data[4],data[5],data[7]};
-                    model.addRow(tableRow);
-                }
+        try {
+            List<Staff> administrators = managerController.getStaffManagementService().getAllAdministrators();
+
+            for (Staff staff : administrators) {
+                Object[] tableRow = {staff.getStaffID(),staff.getName(),staff.getContactNumber(),staff.getGender(),staff.getDateHired()};
+                model.addRow(tableRow);
             }
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this, "Error reading file: " + e.getMessage());
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,"Error loading administrators: " + e.getMessage());
         }
-        
         jTable1.setModel(model);
     }
     /**
